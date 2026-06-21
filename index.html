@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8" />
+  <title>[LA-6] 박소윤 Media Playground</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- =====================================================
+       1-1. 상단 헤더
+       - 설계서 동일: 페이지 제목 “Media Playground”
+  ====================================================== -->
+  <header class="page-header" role="banner" aria-label="페이지 헤더">
+    <h1 class="title">Media Playground</h1>
+  </header>
+
+  <main class="layout">
+    <!-- =====================================================
+         1-2~1-4. 요소 추가 패널
+    ====================================================== -->
+    <section class="control-panel" aria-label="요소 추가 영역">
+      <h2 class="panel-title">요소 추가</h2>
+
+      <!-- #1-3 [수정] 비디오 선택 항목 구조 변경 – 기존 설계서(1-3)에는 선택+추가가 한 줄이었으나, 
+           실제 구현에서는 드롭다운 + 버튼을 그룹화하여 가독성 향상 -->
+      <div class="group" id="videoSelector">
+        <label for="videoSrc">비디오 선택</label>
+        <select id="videoSrc">
+          <option value="">-- 예시 동영상 선택 --</option>
+          <option value="video1.mp4">video1.mp4</option> <!--수정: 비디오 사이즈가 커서 비디오 영상 2개에서 1개로 축소-->
+        </select>
+        <button id="addVideoBtn" class="btn">비디오 추가</button>
+      </div>
+
+      <!-- #1-4 [수정] “텍스트 추가” 단일 버튼 → 입력창 + 색상 + 크기 선택 UI로 확장 
+           (설계서 1-4 단일 버튼 구조에서 기능 향상) -->
+      <div class="group" id="textAdder">
+        <label for="textInput">텍스트 입력</label>
+        <input type="text" id="textInput" placeholder="텍스트를 입력하세요" />
+        <input type="color" id="textColor" value="#000000" />
+        <input type="number" id="textSize" value="24" min="10" max="72" /> px
+        <button id="addTextBtn" class="btn">텍스트 추가</button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         2-1 ~ 2-3. 중앙 작업 캔버스
+    ====================================================== -->
+    <section class="workspace" aria-label="작업 캔버스">
+      <h2 class="panel-title">작업 캔버스</h2>
+
+      <!-- #2-2 [수정] 설계서의 정적 비디오 미리보기 → 동적 canvas로 구현
+           clip, 회전, 이동 등 편집 기능 반영 -->
+      <canvas id="mediaCanvas" width="800" height="450">
+        브라우저가 canvas 요소를 지원하지 않습니다.
+      </canvas>
+
+      <!-- #2-3 [수정] 버튼 텍스트 한글화 및 색상 통일 – 설계서 원본 대비 시각적 일관성 확보 -->
+      <div class="canvas-controls">
+        <button id="playBtn" class="btn">재생</button>
+        <button id="pauseBtn" class="btn">일시정지</button>
+        <button id="resetBtn" class="btn">캔버스 리셋</button>
+        <button id="deleteBtn" class="btn">선택 삭제</button>
+      </div>
+
+
+
+    <!-- #4 [수정] 도움말 & 단축키 영역 – 사용자 입장에서 이해하기 쉽게 문장형으로 수정 -->
+    <div class="help-box">
+      <h3>도움말 & 단축키</h3>
+      <ul>
+        <li><b>요소 선택:</b> 캔버스에서 비디오나 글자를 클릭하세요.</li>
+        <li><b>이동:</b> 선택한 요소를 마우스로 드래그하여 원하는 위치로 옮길 수 있습니다.</li>
+        <li><b>회전:</b> 비디오를 더블클릭하면 15도씩 회전합니다.</li>
+        <li><b>확대 / 축소:</b> 마우스 휠을 위·아래로 스크롤하면 크기가 바뀝니다.</li>
+        <li><b>비디오 자동 재생:</b> 마우스를 올리면 재생되고, 벗어나면 자동으로 정지됩니다.</li>
+        <li><b>텍스트 크기 조절:</b> ↑ / ↓ 키로 글자 크기를 키우거나 줄일 수 있습니다.</li>
+        <li><b>속성 변경:</b> 오른쪽 패널에서 위치, 회전, 색상, clip 형태를 직접 조정할 수 있습니다.</li>
+        <li><b>리셋 / 삭제:</b> 하단 버튼으로 선택된 요소를 삭제하거나 전체를 초기화할 수 있습니다.</li>
+      </ul>
+    </div>
+        </section>
+
+
+    <!-- =====================================================
+         3-1 ~ 3-5. 속성 패널
+    ====================================================== -->
+    <aside class="property-panel" aria-label="속성 패널">
+      <h2 class="panel-title">속성 패널</h2>
+
+      <!-- 3-2 선택된 요소 -->
+      <div class="property-group">
+        <h3>선택된 요소</h3>
+        <p>Type: <span id="propType">-</span></p>
+        <p>ID: <span id="propId">-</span></p>
+      </div>
+
+      <!-- #3-3 [수정] 입력 필드 구조 변경 – x,y,width,height,rotation 순서 유지하되 UI 정렬 개선 -->
+      <div class="property-group">
+        <h3>변형 (scale / rotate / translate)</h3>
+        <label>X: <input type="number" id="propX" /></label>
+        <label>Y: <input type="number" id="propY" /></label>
+        <label>Width: <input type="number" id="propWidth" /></label>
+        <label>Height: <input type="number" id="propHeight" /></label>
+        <label>Rotation: <input type="number" id="propAngle" /></label>
+      </div>
+
+      <!-- #3-4 [수정] 색상 및 글자 크기 입력 항목 추가 – 설계서(3-4)에 텍스트만 있었던 것을 보완 -->
+      <div class="property-group">
+        <h3>텍스트</h3>
+        <label>내용: <input type="text" id="propText" /></label>
+        <label>색상: <input type="color" id="propTextColor" /></label>
+        <label>글자 크기(px): <input type="number" id="propFontSize" /></label>
+      </div>
+
+      <!-- #3-5 [수정] clip 선택 옵션 확장 – 설계서에는 사각형/원형만 존재, 실제 구현에서는 삼각형 추가 -->
+      <div class="property-group">
+        <h3>비디오</h3>
+        <label for="propClip">clip 형태</label>
+        <select id="propClip">
+          <option value="">선택</option>
+          <option value="rect">사각형</option>
+          <option value="circle">원형</option>
+          <option value="triangle">삼각형</option>
+        </select>
+      </div>
+    </aside>
+  </main>
+
+  <!-- =====================================================
+       4. 스크립트 연결
+  ====================================================== -->
+  <!-- #마지막 [수정] main.js → app.js로 파일명 변경 (UI 설계서와 제출 요구사항 일치화) -->
+  <script src="app.js"></script>
+</body>
+
+</html>
